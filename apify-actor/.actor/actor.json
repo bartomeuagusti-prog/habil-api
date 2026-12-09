@@ -1,0 +1,22 @@
+{
+  "actorSpecification": 1,
+  "name": "habil-holidays-business-days",
+  "title": "Holidays, Business Days & SLA Deadlines (250 countries)",
+  "description": "Public holidays, business-day checks, counts and additions, and business-hours SLA due dates for ~250 countries, their subdivisions and 70+ stock-market calendars (2025-2030), plus Spanish legal deadlines. Batch many queries in one run.",
+  "version": "0.2",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "./Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "overview": {
+          "title": "Results",
+          "transformation": { "fields": ["operation", "ok", "country", "subdivision", "market", "date", "result", "business_day", "business_days", "due", "deadline", "count", "error"] },
+          "display": { "component": "table" }
+        }
+      }
+    }
+  }
+}

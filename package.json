@@ -1,0 +1,17 @@
+{
+  "name": "habil-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Spain business days, official holidays (national, regional, local) and legal deadline API",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build:data": "python3 scripts/build-data.py",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^4.172.0"
+  }
+}

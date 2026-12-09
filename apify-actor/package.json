@@ -1,0 +1,9 @@
+{
+  "name": "habil-holidays-business-days",
+  "version": "0.2.0",
+  "type": "module",
+  "private": true,
+  "description": "Apify Actor wrapper for the Hàbil holidays / business days / SLA API",
+  "scripts": { "start": "node src/main.js" },
+  "dependencies": { "apify": "^3.2.0" }
+}

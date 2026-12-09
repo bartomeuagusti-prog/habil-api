@@ -1,0 +1,35 @@
+{
+  "title": "Hàbil holidays & business days",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "queries": {
+      "title": "Queries",
+      "type": "array",
+      "editor": "json",
+      "description": "List of operations. Each item: {\"operation\": \"holidays|check|count|add|sla|spain_deadline\", ...params}. Params as in https://habil-api.mute-bush-e248.workers.dev/docs (country, subdivision, market, year, date, from, to, start, days, hours, timezone, work_start, work_end, weekend, extra_holidays; spain_deadline: start, amount, unit, regime, region, municipality).",
+      "prefill": [
+        { "operation": "holidays", "country": "DE", "subdivision": "BY", "year": 2027 },
+        { "operation": "check", "country": "US", "date": "2026-11-26" },
+        { "operation": "count", "country": "GB", "subdivision": "ENG", "from": "2026-12-01", "to": "2026-12-31" },
+        { "operation": "add", "country": "FR", "start": "2026-12-24", "days": 1 },
+        { "operation": "sla", "country": "DE", "start": "2026-12-23T16:00", "hours": 8, "timezone": "Europe/Berlin" },
+        { "operation": "spain_deadline", "start": "2026-07-24", "amount": 10, "regime": "judicial", "municipality": "17079" }
+      ]
+    },
+    "apiKey": {
+      "title": "Hàbil API key (optional)",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Optional. Leave empty to use the Actor's built-in key."
+    },
+    "flatten": {
+      "title": "Compact output",
+      "type": "boolean",
+      "default": true,
+      "description": "Drop the long lists of skipped/excluded days from count results."
+    }
+  },
+  "required": ["queries"]
+}
