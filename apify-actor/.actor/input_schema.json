@@ -17,18 +17,20 @@
         { "operation": "spain_deadline", "start": "2026-07-24", "amount": 10, "regime": "judicial", "municipality": "17079" }
       ]
     },
-    "apiKey": {
-      "title": "Hàbil API key (optional)",
-      "type": "string",
-      "editor": "textfield",
-      "isSecret": true,
-      "description": "Optional. Leave empty to use the Actor's built-in key."
-    },
     "flatten": {
       "title": "Compact output",
       "type": "boolean",
       "default": true,
       "description": "Drop the long lists of skipped/excluded days from count results."
+    },
+    "apiKey": {
+      "title": "Your own Hàbil API key (optional)",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Leave empty to use the Actor's built-in key.",
+      "sectionCaption": "Advanced (optional)",
+      "sectionDescription": "The Actor already uses its own Hàbil API key, so you do not need one. Only fill this in if you have a separate Hàbil key you want to use instead."
     }
   },
   "required": ["queries"]
