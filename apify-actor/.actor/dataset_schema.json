@@ -1,0 +1,75 @@
+{
+  "$schema": "https://apify-projects.github.io/actor-json-schemas/dataset.json?v=2",
+  "actorSpecification": 1,
+  "title": "Hàbil query results",
+  "description": "One item per input query. Each item echoes the query parameters (operation, country, subdivision, market, dates...) and adds the API response. Failed queries have ok=false and an error message.",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "operation": { "type": "string", "title": "Operation", "description": "Operation requested in the query.", "enum": ["holidays", "check", "count", "add", "sla", "spain_deadline"], "example": "check" },
+      "ok": { "type": "boolean", "title": "OK", "description": "true if the query succeeded; false if it failed (see error).", "example": true },
+      "country": { "type": ["string", "null"], "title": "Country", "description": "ISO 3166-1 alpha-2 country code from the query.", "example": "US" },
+      "subdivision": { "type": ["string", "null"], "title": "Subdivision", "description": "Subdivision code from the query (e.g. CT for Catalonia, ENG for England, BY for Bavaria).", "example": "ENG" },
+      "market": { "type": ["string", "null"], "title": "Market", "description": "Stock-market calendar (MIC code) from the query, e.g. XNYS.", "example": "XNYS" },
+      "name": { "type": ["string", "null"], "title": "Calendar name", "description": "Name of the country or market calendar used.", "example": "United States" },
+      "subdivision_name": { "type": ["string", "null"], "title": "Subdivision name", "description": "Name of the subdivision, when one was requested.", "example": "England" },
+      "year": { "type": ["integer", "null"], "title": "Year", "description": "Year requested (holidays).", "example": 2026 },
+      "date": { "type": ["string", "null"], "title": "Date", "description": "Date requested (YYYY-MM-DD) for check/add.", "example": "2026-11-26" },
+      "from": { "type": ["string", "null"], "title": "From", "description": "Start date of the range (count).", "example": "2026-12-01" },
+      "to": { "type": ["string", "null"], "title": "To", "description": "End date of the range (count).", "example": "2026-12-31" },
+      "start": { "type": ["string", "null"], "title": "Start", "description": "Start date or date-time (add, sla, spain_deadline).", "example": "2026-12-23T16:00:00+01:00" },
+      "days": { "type": ["integer", "null"], "title": "Days to add", "description": "Number of business days to add (add).", "example": 10 },
+      "hours": { "type": ["number", "null"], "title": "SLA hours", "description": "Business hours of the SLA (sla).", "example": 4 },
+      "timezone": { "type": ["string", "null"], "title": "Timezone", "description": "IANA timezone used for the SLA calculation.", "example": "Europe/Berlin" },
+      "weekday": { "type": ["string", "null"], "title": "Weekday", "description": "Weekday of the checked date (check).", "example": "thursday" },
+      "business_day": { "type": ["boolean", "null"], "title": "Business day?", "description": "Whether the checked date is a business day (check).", "example": false },
+      "reasons": { "type": ["array", "null"], "title": "Reasons", "description": "Why the checked date is not a business day (weekend or holiday)." },
+      "business_days": { "type": ["integer", "null"], "title": "Business days", "description": "Number of business days in the range (count).", "example": 21 },
+      "calendar_days": { "type": ["integer", "null"], "title": "Calendar days", "description": "Number of calendar days in the range (count).", "example": 31 },
+      "non_business_days": { "type": ["integer", "null"], "title": "Non-business days", "description": "Number of weekend/holiday days in the range (count).", "example": 10 },
+      "result": { "type": ["string", "null"], "title": "Result date", "description": "Date obtained after adding business days (add).", "example": "2026-12-16" },
+      "result_weekday": { "type": ["string", "null"], "title": "Result weekday", "description": "Weekday of the result date (add).", "example": "wednesday" },
+      "due": { "type": ["string", "null"], "title": "SLA due", "description": "SLA due date-time in the requested timezone (sla).", "example": "2026-12-24T12:00:00+01:00" },
+      "due_utc": { "type": ["string", "null"], "title": "SLA due (UTC)", "description": "SLA due date-time in UTC (sla).", "example": "2026-12-24T11:00:00.000Z" },
+      "deadline": { "type": ["string", "null"], "title": "Legal deadline", "description": "Spanish legal deadline date (spain_deadline).", "example": "2026-09-07" },
+      "deadline_weekday": { "type": ["string", "null"], "title": "Deadline weekday", "description": "Weekday of the legal deadline (spain_deadline).", "example": "monday" },
+      "count": { "type": ["integer", "null"], "title": "Holiday count", "description": "Number of holidays returned (holidays).", "example": 12 },
+      "holidays": { "type": ["array", "null"], "title": "Holidays", "description": "List of holidays with date, weekday and name (holidays)." },
+      "error": { "type": ["string", "null"], "title": "Error", "description": "Error message when ok=false.", "example": "unknown_country: Country XX is not covered. See GET /v2/countries." },
+      "weekend": { "type": ["array", "null"], "title": "Weekend days", "description": "Days of the week treated as weekend for this calendar." },
+      "source": { "type": ["string", "null"], "title": "Data source", "description": "Attribution of the holiday data (python-holidays, MIT)." },
+      "disclaimer": { "type": ["string", "null"], "title": "Disclaimer", "description": "Disclaimer about holiday data accuracy." }
+    },
+    "required": ["operation", "ok"]
+  },
+  "views": {
+    "overview": {
+      "title": "Results",
+      "transformation": {
+        "fields": ["operation", "ok", "country", "subdivision", "market", "name", "date", "from", "to", "start", "business_day", "business_days", "result", "due", "deadline", "count", "error"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "operation": { "label": "Operation", "format": "text" },
+          "ok": { "label": "OK", "format": "boolean" },
+          "country": { "label": "Country", "format": "text" },
+          "subdivision": { "label": "Subdivision", "format": "text" },
+          "market": { "label": "Market", "format": "text" },
+          "name": { "label": "Calendar", "format": "text" },
+          "date": { "label": "Date", "format": "text" },
+          "from": { "label": "From", "format": "text" },
+          "to": { "label": "To", "format": "text" },
+          "start": { "label": "Start", "format": "text" },
+          "business_day": { "label": "Business day?", "format": "boolean" },
+          "business_days": { "label": "Business days", "format": "number" },
+          "result": { "label": "Result date", "format": "text" },
+          "due": { "label": "SLA due", "format": "text" },
+          "deadline": { "label": "Legal deadline", "format": "text" },
+          "count": { "label": "Holidays", "format": "number" },
+          "error": { "label": "Error", "format": "text" }
+        }
+      }
+    }
+  }
+}

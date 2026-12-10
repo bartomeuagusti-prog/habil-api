@@ -7,16 +7,8 @@
   "buildTag": "latest",
   "input": "./input_schema.json",
   "dockerfile": "./Dockerfile",
+  "output": "./output_schema.json",
   "storages": {
-    "dataset": {
-      "actorSpecification": 1,
-      "views": {
-        "overview": {
-          "title": "Results",
-          "transformation": { "fields": ["operation", "ok", "country", "subdivision", "market", "date", "result", "business_day", "business_days", "due", "deadline", "count", "error"] },
-          "display": { "component": "table" }
-        }
-      }
-    }
+    "dataset": "./dataset_schema.json"
   }
 }

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://apify-projects.github.io/actor-json-schemas/output.json?v=0.3",
+  "actorOutputSchemaVersion": 1,
+  "title": "Hàbil query results",
+  "description": "Each input query produces one row in the default dataset: holidays, business-day checks, counts and additions, SLA due dates or Spanish legal deadlines. Failed queries produce a row with ok=false and an error message (not charged).",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Query results",
+      "description": "One row per input query, in the order of the input. Columns: operation, ok, country/subdivision/market, input dates, and the result (business_day, business_days, result, due, deadline, count) or error.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}
