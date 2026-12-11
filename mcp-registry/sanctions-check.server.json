@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bartomeuagusti-prog/sanctions-check",
+  "title": "Sanctions Check — OFAC, EU, UN & UK sanctions screening",
+  "description": "Screen names and companies against OFAC, EU, UN and UK sanctions lists, with KYB via EU registries.",
+  "version": "0.1.0",
+  "websiteUrl": "https://sanctions-check.mute-bush-e248.workers.dev/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://sanctions-check.mute-bush-e248.workers.dev/mcp",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "description": "Sanctions Check API key (free at https://sanctions-check.mute-bush-e248.workers.dev/#get-key). Without it the server uses the rate-limited demo tier.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bartomeuagusti-prog/habil",
+  "title": "Hàbil — holidays, business days & SLA deadlines",
+  "description": "Holidays, business days & SLA deadlines for 250 countries, 70+ markets and Spanish legal deadlines.",
+  "version": "0.2.0",
+  "websiteUrl": "https://habil-api.mute-bush-e248.workers.dev/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://habil-api.mute-bush-e248.workers.dev/mcp",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "description": "Hàbil API key (free at https://habil-api.mute-bush-e248.workers.dev/#get-key). Without it the server uses the rate-limited demo tier.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
