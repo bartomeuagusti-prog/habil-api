@@ -2,6 +2,7 @@ import { legalFooter } from './legal.js';
 
 const T = {
   en: {
+    subscribe: 'Subscribe', freeBtn: 'Get free key', live: 'Secure card payment by Stripe. Your API key appears right after payment. Monthly, cancel anytime. Prices exclude VAT where applicable.',
     lang: 'en', gTitle: 'Global: 250 countries, 70+ markets, MCP', gText: 'The /v2 endpoints cover 250 countries, their subdivisions and 70+ exchange calendars (XNYS, XECB, XLON…) for 2025–2030. AI agents can use the same functions through our remote MCP server (Streamable HTTP):', browse: 'Browse holidays by country', title: 'Hàbil API — Holidays, business days & SLA deadlines API for 250 countries',
     desc: 'REST API and MCP server for public holidays, business-day counts and business-hours SLA deadlines in 250 countries and 70+ stock-market calendars, plus official Spanish legal deadlines (BOE, Ley 39/2015, LOPJ).',
     h1: 'Holidays, business days and SLA deadlines, for 250 countries.',
@@ -23,6 +24,7 @@ const T = {
     tryTitle: 'Try it', disclaimer: 'Calculation aid based on official calendars. Not legal advice: verify deadlines that carry legal consequences.',
   },
   es: {
+    subscribe: 'Suscribirme', freeBtn: 'Clave gratuita', live: 'Pago seguro con tarjeta mediante Stripe. Tu clave de API aparece justo después del pago. Mensual, cancela cuando quieras. Precios sin IVA cuando proceda.',
     lang: 'es', gTitle: 'Global: 250 países, más de 70 mercados, MCP', gText: 'Los endpoints /v2 cubren 250 países, sus regiones y más de 70 calendarios bursátiles (XNYS, XECB, XLON…) de 2025 a 2030. Los agentes de IA pueden usar las mismas funciones con nuestro servidor MCP remoto (Streamable HTTP):', browse: 'Festivos por país', title: 'Hàbil API — API de festivos, días hábiles y plazos SLA para 250 países',
     desc: 'API REST y servidor MCP de festivos, cómputo de días hábiles y vencimientos SLA en horas laborables para 250 países y más de 70 calendarios bursátiles, además de plazos legales oficiales en España (BOE, Ley 39/2015, LOPJ).',
     h1: 'Festivos, días hábiles y plazos SLA, para 250 países.',
@@ -44,6 +46,7 @@ const T = {
     tryTitle: 'Pruébala', disclaimer: 'Ayuda de cálculo basada en calendarios oficiales. No es asesoramiento jurídico: verifica los plazos con consecuencias legales.',
   },
   ca: {
+    subscribe: 'Subscriure\'m', freeBtn: 'Clau gratuïta', live: 'Pagament segur amb targeta mitjançant Stripe. La teva clau d\'API apareix just després del pagament. Mensual, cancel·la quan vulguis. Preus sense IVA quan escaigui.',
     lang: 'ca', gTitle: 'Global: 250 països, més de 70 mercats, MCP', gText: 'Els endpoints /v2 cobreixen 250 països, les seves regions i més de 70 calendaris borsaris (XNYS, XECB, XLON…) del 2025 al 2030. Els agents d\'IA poden fer servir les mateixes funcions amb el nostre servidor MCP remot (Streamable HTTP):', browse: 'Festius per país', title: 'Hàbil API — API de festius, dies hàbils i terminis SLA per a 250 països',
     desc: 'API REST i servidor MCP de festius, còmput de dies hàbils i venciments SLA en hores laborables per a 250 països i més de 70 calendaris borsaris, a més de terminis legals oficials a Espanya (BOE, Llei 39/2015, LOPJ).',
     h1: 'Festius, dies hàbils i terminis SLA, per a 250 països.',
@@ -87,7 +90,8 @@ label.chk{font:14px ui-sans-serif,system-ui,sans-serif;display:flex;gap:8px;alig
 .out{width:100%;margin-top:10px}footer{padding:36px 0 60px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 .tag{font:600 12px/1 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}`;
 
-export function landing(lang, base) {
+export function landing(lang, base, links = {}, preview = false) {
+  const paid = Object.keys(links).length > 0;
   const t = T[lang] || T.en;
   const plans = [['Free', 0, '1,000', 'free'], ['Starter', 9, '25,000', 'starter'], ['Pro', 29, '250,000', 'pro'], ['Business', 99, '2,000,000', 'business']];
   const ex1 = `curl -H "X-API-Key: demo" \\\n  "${base}/v1/deadlines?start=2026-07-24&amount=10&unit=days&regime=judicial&municipality=17079"`;
@@ -116,7 +120,7 @@ MCP: ${base}/mcp   (header X-API-Key: your key; demo tier without key)`)}</pre><
 <section><h2>${t.featTitle}</h2><div class="grid">${t.feats.map(([h, p]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div></section>
 <section><h2>${t.useTitle}</h2><ul class="uses">${t.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></section>
 <section><h2>${t.tryTitle}</h2><pre>${esc(ex2)}</pre></section>
-<section id="pricing"><h2>${t.priceTitle}</h2><div class="grid">${plans.map(([n, p, r, id]) => `<div class="card"><h3>${n}</h3><div class="price">€${p}<small>${t.perMonth}</small></div><p>${r} ${t.reqs}<br>${esc(t.planNotes[id])}</p></div>`).join('')}</div><p style="color:var(--muted);margin-top:16px">${t.soon}</p></section>
+<section id="pricing"><h2>${t.priceTitle}</h2><div class="grid">${plans.map(([n, p, r, id]) => `<div class="card"><h3>${n}</h3><div class="price">€${p}<small>${t.perMonth}</small></div><p>${r} ${t.reqs}<br>${esc(t.planNotes[id])}</p>${paid ? (id === 'free' ? `<p style="margin-top:14px"><a class="btn" href="#get-key">${esc(t.freeBtn)}</a></p>` : links[id] ? `<p style="margin-top:14px"><a class="btn primary" href="/checkout/${id}${preview ? '?preview=billing' : ''}" rel="nofollow">${esc(t.subscribe)}</a></p>` : '') : ''}</div>`).join('')}</div><p style="color:var(--muted);margin-top:16px">${paid ? esc(t.live) : t.soon}</p></section>
 <section id="get-key"><h2>${t.keyTitle}</h2><p>${t.keyText} <code>demo</code>.</p>
 <div class="form"><input id="kemail" type="email" placeholder="${t.email}"><label class="chk"><input id="kterms" type="checkbox" style="min-width:auto"> <span>${t.accept} (<a href="${lang === 'en' ? '' : '/' + lang}/legal">legal</a> · <a href="${lang === 'en' ? '' : '/' + lang}/privacy">privacy</a>)</span></label><button class="btn primary" id="kbtn">${t.getKey}</button><pre class="out" id="kout" hidden></pre></div></section>
 <section id="waitlist"><h2>${t.wlTitle}</h2><p>${t.wlText}</p>

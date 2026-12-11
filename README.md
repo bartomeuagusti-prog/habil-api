@@ -101,7 +101,7 @@ Registry name: `io.github.bartomeuagusti-prog/habil` (see [`mcp/server.json`](mc
 | **Pro** | €29 / month | 250,000 | 1,200 |
 | **Business** | €99 / month | 2,000,000 | 3,000 |
 
-Paid plans are opening soon; join the waiting list on the [landing page](https://habil-api.mute-bush-e248.workers.dev/#waitlist). Authentication: `X-API-Key` header (or `Authorization: Bearer`, or `?api_key=`). Monthly counters are approximate (flushed to KV every 60 s).
+Paid plans are billed monthly through Stripe Checkout and the API key is shown right after payment (see *Paid plans with Stripe* below); until they open publicly you can join the waiting list on the [landing page](https://habil-api.mute-bush-e248.workers.dev/#waitlist). Authentication: `X-API-Key` header (or `Authorization: Bearer`, or `?api_key=`). Monthly counters are approximate (flushed to KV every 60 s).
 
 ## Self-hosting
 
@@ -112,6 +112,17 @@ npx wrangler kv namespace create KV   # put the id in wrangler.toml
 npx wrangler secret put ADMIN_TOKEN   # enables POST /admin/keys and GET /admin/stats
 npx wrangler deploy
 ```
+
+### Paid plans with Stripe (optional)
+
+Billing is off unless configured; the free and demo tiers never depend on it.
+
+1. In Stripe create one product + monthly recurring price per plan, with `metadata.plan` = `starter` | `pro` | `business` (also set on the price), and a Payment Link per price with `metadata.plan` and after-completion redirect to `https://<your-worker>/checkout/success?session_id={CHECKOUT_SESSION_ID}`.
+2. Put the links in `wrangler.toml` `[vars]` as `STRIPE_LINK_STARTER`, `STRIPE_LINK_PRO`, `STRIPE_LINK_BUSINESS`. Test-mode links (`buy.stripe.com/test_…`) are only shown with `?preview=billing`; live links are shown to everyone.
+3. Add a webhook endpoint `https://<your-worker>/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created|updated|deleted`, then `npx wrangler secret put STRIPE_WEBHOOK_SECRET` (the `whsec_…` signing secret).
+4. Optional: `npx wrangler secret put STRIPE_SECRET_KEY` (a restricted key with read access to Checkout Sessions) lets the success page verify the session directly instead of waiting for the webhook.
+
+Flow: plan button → `/checkout/<plan>` → Stripe Checkout (subscription) → `/checkout/success` shows the API key once. The webhook (signature-verified, idempotent per event and per session) creates the key; subscription updates change the plan and cancellations downgrade the key to Free. Test-mode keys expire after 72 h.
 
 Rebuild the data: put the sources in `data-src/` and run `npm run build:data` (Spain) / `python3 scripts/build-global.py` (global, needs `pip install holidays`).
 

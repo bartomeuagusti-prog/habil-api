@@ -6,6 +6,7 @@ import { legalPage } from './legal.js';
 import * as glob from './global.js';
 import { handleMcp } from './mcp.js';
 import { holidaysIndex, countryYear, sitemapUrls } from './seo.js';
+import * as billing from './stripe.js';
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-api-key, authorization', 'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS' };
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body, null, 2), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...CORS, ...extra } });
@@ -128,6 +129,8 @@ export function mcpServerJson(base) {
   };
 }
 
+const deps = { newKey, sha256, json, err, forget: (h) => keyCache.delete(h) };
+
 const ROUTES = {
   '/v1/holidays': core.holidays,
   '/v1/business-days/check': core.isBusinessDay,
@@ -148,7 +151,21 @@ export default {
     const p = url.pathname.replace(/\/+$/, '') || '/';
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
-      if (p === '/' || p === '/es' || p === '/ca') return html(landing(p === '/' ? 'en' : p.slice(1), base));
+      if (p === '/' || p === '/es' || p === '/ca') return html(landing(p === '/' ? 'en' : p.slice(1), base, billing.paymentLinks(env, { preview: url.searchParams.get('preview') === 'billing' }), url.searchParams.get('preview') === 'billing'));
+      const co = /^\/checkout\/(starter|pro|business)$/.exec(p);
+      if (co) {
+        const link = billing.paymentLinks(env, { preview: url.searchParams.get('preview') === 'billing' })[co[1]];
+        if (!link) return Response.redirect(`${base}/#waitlist`, 302);
+        const lu = new URL(link); const em = url.searchParams.get('email');
+        if (em && EMAIL.test(em)) lu.searchParams.set('prefilled_email', em);
+        return Response.redirect(lu.toString(), 303);
+      }
+      if (p === '/checkout/success') {
+        if (!env.KV) return err(503, 'billing_disabled', 'Billing is not configured.');
+        const r = await billing.successPage(url, env, deps);
+        return new Response(billing.successHtml(r), { status: r.status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' } });
+      }
+      if (p === '/stripe/webhook' && req.method === 'POST') return await billing.handleWebhook(req, env, deps);
       if (p === '/docs') return html(docsPage(base));
       const lg = /^(?:\/(es|ca))?\/(legal|privacy)$/.exec(p);
       if (lg) return html(legalPage(lg[1] || 'en', lg[2], base));

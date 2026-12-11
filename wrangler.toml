@@ -9,3 +9,10 @@ id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
 
 [observability]
 enabled = true
+
+# Optional Stripe billing: Payment Link URLs per plan (leave empty to disable).
+# Secrets (wrangler secret put): STRIPE_WEBHOOK_SECRET (required for billing), STRIPE_SECRET_KEY (optional).
+[vars]
+STRIPE_LINK_STARTER = ""
+STRIPE_LINK_PRO = ""
+STRIPE_LINK_BUSINESS = ""
