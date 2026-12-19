@@ -73,6 +73,8 @@ test('paid checkout -> key shown once, works with plan quota; idempotent; downgr
   assert.equal([...env.KV.m.keys()].filter((k) => k.startsWith('key:')).length, 1);
   page = await call(env, `/checkout/success?session_id=${sid}`);
   assert.equal(page.headers.get('cache-control'), 'no-store');
+  assert.equal(page.headers.get('referrer-policy'), 'no-referrer');
+  assert.ok(page.headers.get('content-security-policy'));
   const key = /<pre id="k">(hbl_[0-9a-f]+)<\/pre>/.exec(await page.text())[1];
   assert.ok((await (await call(env, `/checkout/success?session_id=${sid}`)).text()).includes('already shown'));
   assert.ok(JSON.parse(env.KV.m.get([...env.KV.m.keys()].find((k) => k.startsWith('key:')))).livemode === false);

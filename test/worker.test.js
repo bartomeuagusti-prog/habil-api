@@ -44,3 +44,29 @@ test('errors are JSON with codes', async () => {
   const r = await call('/v1/business-days/check?date=2031-01-01&region=CT', { headers: { 'x-api-key': 'demo' } });
   assert.equal(r.status, 422); assert.equal((await r.json()).error.code, 'year_not_covered');
 });
+test('admin rejects wrong tokens', async () => {
+  assert.equal((await call('/admin/stats', { headers: { authorization: 'Bearer nope' } })).status, 401);
+  assert.equal((await call('/admin/stats', { headers: { authorization: 'Bearer ad' } })).status, 401);
+  assert.equal((await call('/admin/stats', { headers: { authorization: 'Bearer adm' } })).status, 200);
+});
+test('security headers on HTML, JSON, MCP and CORS preflight', async () => {
+  const check = (r, { html = false, cors = false } = {}) => {
+    assert.equal(r.headers.get('strict-transport-security'), 'max-age=31536000; includeSubDomains');
+    assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(r.headers.get('x-frame-options'), 'DENY');
+    assert.equal(r.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.ok(r.headers.get('permissions-policy'));
+    if (html) assert.ok((r.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'"));
+    else assert.equal(r.headers.get('content-security-policy'), null);
+    if (cors) assert.equal(r.headers.get('access-control-allow-origin'), '*');
+  };
+  check(await call('/'), { html: true });
+  const docs = await call('/docs'); check(docs, { html: true });
+  assert.ok(docs.headers.get('content-security-policy').includes('https://cdn.redoc.ly'));
+  check(await call('/health'), { cors: true });
+  check(await call('/v1/holidays?region=CT&year=2026', { headers: { 'x-api-key': 'demo' } }), { cors: true });
+  const pre = await call('/v1/holidays', { method: 'OPTIONS' });
+  assert.equal(pre.status, 204); check(pre, { cors: true });
+  const mcp = await call('/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }) });
+  assert.equal(mcp.status, 200); check(mcp, { cors: true });
+});
