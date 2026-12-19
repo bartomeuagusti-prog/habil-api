@@ -5,6 +5,7 @@
 // STRIPE_SECRET_KEY is set, also by the success page after verifying the session
 // with the Stripe API. Everything is disabled gracefully when config is missing.
 import { PLANS } from './plans.js';
+import { safeEq } from './safe-eq.js';
 
 export const PAID = ['starter', 'pro', 'business'];
 const enc = new TextEncoder();
@@ -23,12 +24,6 @@ export function paymentLinks(env, { preview = false } = {}) {
 }
 const TEST_KEY_TTL = 60 * 60 * 72; // sandbox keys self-destruct after 72 h
 export const billingEnabled = (env) => Object.keys(paymentLinks(env)).length > 0;
-
-function safeEq(a, b) {
-  if (a.length !== b.length) return false;
-  let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return r === 0;
-}
 
 export async function signPayload(secret, t, payload) {
   const k = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
