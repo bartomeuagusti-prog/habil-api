@@ -7,11 +7,34 @@ import * as glob from './global.js';
 import { handleMcp } from './mcp.js';
 import { holidaysIndex, countryYear, sitemapUrls } from './seo.js';
 import * as billing from './stripe.js';
+import { safeEq } from './safe-eq.js';
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-api-key, authorization', 'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS' };
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body, null, 2), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...CORS, ...extra } });
 const html = (body) => new Response(body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
 const err = (status, code, message, extra = {}) => json({ error: { code, message } }, status, extra);
+
+// Applied to every Worker response. Existing headers (CORS, cache-control,
+// checkout no-referrer) are left intact so JSON/MCP clients keep working.
+const SECURITY_HEADERS = {
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+};
+// Inline scripts/styles are required by the landing, legal, SEO and checkout pages.
+const HTML_CSP = "default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'";
+// /docs loads ReDoc from cdn.redoc.ly (script, logo, blob workers, optional Google Fonts).
+const DOCS_CSP = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.redoc.ly; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.redoc.ly; connect-src 'self'; worker-src 'self' blob:";
+
+function withSecurity(res, path) {
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!headers.has(k)) headers.set(k, v);
+  const ct = (headers.get('content-type') || '').toLowerCase();
+  if (ct.includes('text/html') && !headers.has('content-security-policy')) headers.set('content-security-policy', path === '/docs' ? DOCS_CSP : HTML_CSP);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
 
 async function sha256(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
 function newKey() { const b = crypto.getRandomValues(new Uint8Array(24)); return 'hbl_' + [...b].map((x) => x.toString(16).padStart(2, '0')).join(''); }
@@ -102,7 +125,7 @@ async function waitlist(req, env) {
 
 async function admin(req, env, url) {
   const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!env.ADMIN_TOKEN || tok !== env.ADMIN_TOKEN) return err(401, 'unauthorized', 'Admin token required.');
+  if (!env.ADMIN_TOKEN || !safeEq(tok, env.ADMIN_TOKEN)) return err(401, 'unauthorized', 'Admin token required.');
   if (url.pathname === '/admin/keys' && req.method === 'POST') {
     const b = (await readJson(req)) || {};
     if (!PLANS[b.plan] || ['demo', 'rapidapi'].includes(b.plan)) return err(400, 'invalid_plan', 'plan must be free, starter, pro or business');
@@ -144,8 +167,7 @@ const ROUTES = {
   '/v2/sla': glob.sla,
 };
 
-export default {
-  async fetch(req, env, ctx) {
+async function route(req, env, ctx) {
     const url = new URL(req.url);
     const base = `${url.protocol}//${url.host}`;
     const p = url.pathname.replace(/\/+$/, '') || '/';
@@ -208,5 +230,11 @@ export default {
       console.error(e);
       return err(500, 'internal_error', 'Unexpected error.');
     }
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    const p = new URL(req.url).pathname.replace(/\/+$/, '') || '/';
+    return withSecurity(await route(req, env, ctx), p);
   },
 };
