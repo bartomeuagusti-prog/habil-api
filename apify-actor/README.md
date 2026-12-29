@@ -34,7 +34,11 @@ Each query becomes one dataset row (`ok`, the input params and the result). A fa
 - **Legal and admin in Spain**: administrative deadlines (Ley 39/2015) and judicial deadlines, with local holidays by municipality.
 
 ## Pricing (pay per event)
-- **$0.002 per successful query result** (`query-result` event), i.e. $2 per 1,000 queries. A full-year holiday list for one country counts as one query.
+- Charged per successful query result (`query-result` event), with volume discounts by Apify plan:
+  - Free and Starter: **$2.00 per 1,000 queries** ($0.002 each)
+  - Scale: **$1.50 per 1,000** ($0.0015 each)
+  - Business and above: **$1.00 per 1,000** ($0.001 each)
+- A full-year holiday list for one country counts as one query.
 - Failed queries are free. No start fee.
 - The Actor respects the *maximum cost per run* you set: it stops before delivering results beyond that limit.
 
